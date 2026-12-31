@@ -1,2 +1,13 @@
-# ai-youtube-studio
-IssueKing - AI-assisted short-form video production studio
+# 이슈킹 · AI 영상 스튜디오
+
+쇼츠 제작 과정을 한 화면에서 설계하고 관리하기 위한 웹 프로토타입입니다.
+
+## 주요 기능
+- 영상 소재와 제작 설정 입력
+- 장면 구성, 미리보기, 제작 단계 화면
+- 영상 실적 조회 및 관리 인터페이스
+
+## 실행
+`IssueKing_Studio.html`을 브라우저에서 엽니다. 별도의 빌드가 필요하지 않습니다.
+
+이 저장소는 저장된 HTML 원본의 스냅샷입니다. 실제 영상 합성, 외부 AI 호출, YouTube 업로드 및 수익화는 별도 API/백엔드 연동과 검증이 필요하며, HTML 실행만으로 보장되지 않습니다.
