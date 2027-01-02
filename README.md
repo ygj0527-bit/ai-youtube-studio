@@ -4,7 +4,7 @@
 
 [실행 안내](docs/LOCAL_SETUP.md) · [검증 기록](docs/V2_TEST_RESULTS.txt) · [모바일 배포 계획](docs/MOBILE_DEPLOYMENT.md) · [v1 기록](docs/V1_README.md)
 
-> 상태: 개발 브랜치 / 로컬 실행용. GitHub Pages만으로 자동 음성 서버를 동작시킬 수 없으며 외부 TTS 및 유료 서비스는 기본 비활성화되어 있습니다.
+> 상태: 개발 브랜치 / 로컬 실행용 / [GitHub Actions 통합 테스트 통과](https://github.com/ygj0527-bit/ai-youtube-studio/actions/runs/53265573557). GitHub Pages만으로 자동 음성 서버를 동작시킬 수 없으며 외부 TTS 및 유료 서비스는 기본 비활성화되어 있습니다.
 
 ## 1. 문제와 개선 방향
 
@@ -78,9 +78,9 @@ python -m playwright install chromium
 python tests/test_browser.py
 ```
 
-2027-01-02 기준 검증: Node 12/12(기존 smoke 3개 갱신 포함), Python 14/14, 실제 FFmpeg MP4 인코딩 1건 통과. MP4는 5초 H.264/AAC를 확인하고 3초 대기 중 중앙 구간이 무음인지 측정했습니다.
+2027-01-02 기준 검증: Node 12/12(기존 smoke 3개 갱신 포함), Python 14/14, 실제 FFmpeg MP4 인코딩 1건, 실제 Chromium 통합 테스트 1건 모두 통과. 로컬 환경 검증에 이어 [GitHub Actions run #1](https://github.com/ygj0527-bit/ai-youtube-studio/actions/runs/53265573557)에서 전체 테스트를 성공했습니다. MP4는 5초 H.264/AAC를 확인하고 3초 대기 중 중앙 구간이 무음인지 측정했습니다. 실제 Chromium은 대본 생성·SRT 다운로드·정지 장면 MP4 및 애니메이션 영상의 오디오 트랙과 비무음 신호·첨부 음성 누락 차단을 확인했습니다.
 
-**검증 한계:** 테스트 신호를 사용했으며 실제 한국어 여성 음성 발음·자연스러움 및 Azure 서비스 호출은 검증하지 않았습니다. 모의 UI 테스트는 브라우저 실제 녹화가 아닙니다. 현재 실행 환경에서 Chromium 실행이 불가하여 실제 브라우저 통합 테스트는 별도 실행이 필요합니다. 실행 결과 및 로그는 [검증 기록](docs/V2_TEST_RESULTS.txt)을 확인하세요.
+**검증 한계:** 실제 Chromium 및 FFmpeg 테스트에서 한국어 발화 대신 테스트 신호음을 사용했습니다. 실제 한국어 여성 음성의 발음·자연스러움, Windows/macOS TTS 합성, iPhone Safari, Azure 서비스 및 YouTube 업로드는 미검증입니다. 실행 결과 및 로그는 [검증 기록](docs/V2_TEST_RESULTS.txt)을 확인하세요.
 
 ## 5. 범위와 안전성
 

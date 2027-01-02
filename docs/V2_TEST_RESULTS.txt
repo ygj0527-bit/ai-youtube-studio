@@ -60,3 +60,14 @@ OK
 }
 PASS: actual MP4 API / H.264+AAC / non-silent signal and 3-second quiz wait
 Real browser: unavailable in local environment; CI workflow supplied, not measured here.
+
+=== GITHUB ACTIONS / actual Chromium / 2027-01-02 ===
+Run: https://github.com/ygj0527-bit/ai-youtube-studio/actions/runs/53265573557
+Tested commit: f24b641f47805a111fcf5187258bbcd7c93050d0
+Result: SUCCESS (all steps passed)
+Node: 12 passed / 0 failed
+Python: 14 passed
+FFmpeg: H.264 + AAC, expected and actual 5.0 s, PCM peak 1810, quiz-pause middle peak 0, duration 3.0 s.
+Chromium actual browser log: PASS: UI generation, SRT, fast MP4, animated output with non-silent audio, manual fail-closed
+Limitations: fixture tone (not speech); actual native Korean TTS, iPhone Safari, Azure cloud API and human voice quality not measured.
+No external voice API or paid compute requested.
