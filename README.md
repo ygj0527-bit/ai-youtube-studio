@@ -6,6 +6,14 @@
 
 > 상태: 개발 브랜치 / 로컬 실행용 / [GitHub Actions 통합 테스트 통과](https://github.com/ygj0527-bit/ai-youtube-studio/actions/runs/53265573557). GitHub Pages만으로 자동 음성 서버를 동작시킬 수 없으며 외부 TTS 및 유료 서비스는 기본 비활성화되어 있습니다.
 
+## 사용법 영상 · v2.0
+
+[![이슈킹 스튜디오 v2.0 사용법 미리보기](docs/demo/IssueKing_v2_HowTo_poster.jpg)](docs/demo/IssueKing_v2_HowTo.mp4)
+
+[47초 MP4 사용법 영상 열기](docs/demo/IssueKing_v2_HowTo.mp4) · [MP4 직접 다운로드](https://raw.githubusercontent.com/ygj0527-bit/ai-youtube-studio/feature/auto-narration-v2/docs/demo/IssueKing_v2_HowTo.mp4) · [영상 검증 기록](docs/demo/TUTORIAL_VERIFICATION.md)
+
+실행 서버 시작 → 퀴즈 대본 → 쇼츠 설정 → 자동 내레이션/3초 대기 → 미리보기 → 영상·SRT·WAV 저장 → 재생 확인. 기존 v2 화면과 기능을 바탕으로 로컬에서 만든 한국어 자막형 **UI 재현 안내 영상**이며, 실제 브라우저 화면 녹화나 실제 한국어 여성 TTS 발음 시연은 아닙니다. 실제 기능의 Chromium 검증은 별도 [GitHub Actions 결과](https://github.com/ygj0527-bit/ai-youtube-studio/actions/runs/53265573557)를 확인하세요.
+
 ## 1. 문제와 개선 방향
 
 기존 v1은 사용자 제공 음성 파일만 녹화에 연결했고 장면을 균등하게 나누었습니다. v2는 음성 생성 후 실제 샘플 길이로 장면 시간을 계산해 자막과 퀴즈 대기 구간을 맞춥니다.
