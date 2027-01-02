@@ -1,0 +1,34 @@
+name: IssueKing v2 test (fixture only)
+on:
+  push:
+    branches:
+      - feature/auto-narration-v2
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg and Chromium test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Node tests
+        run: node --test tests/*.mjs tests/*.cjs
+      - name: Python unit/API tests
+        run: python -m unittest discover -s tests -p 'test_server.py' -v
+      - name: Actual FFmpeg MP4 test
+        run: python tests/test_mp4.py
+      - name: Real Chromium browser test (fixture audio, no TTS service)
+        run: python tests/test_browser.py

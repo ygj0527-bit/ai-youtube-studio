@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.wav
+*.mp3
+*.mp4
+*.webm
+playwright-report/
+test-results/
+.DS_Store

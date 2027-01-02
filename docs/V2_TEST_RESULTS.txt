@@ -1,0 +1,62 @@
+=== 2027-01-02 / v2 development branch local re-verification ===
+✔ v2 HTML retains title and key production controls (2.460105ms)
+✔ inline JavaScript parses without syntax errors (1.374271ms)
+✔ v2 scene plan and explicit quiz marker retain text; overlong scene rejected (2.139572ms)
+✔ default script and original title retained (2.706273ms)
+✔ quiz markers stripped, explicit quiz only, question punctuation retained (1.434595ms)
+✔ empty or oversized quiz rejected (0.542501ms)
+✔ long normal line split without dropping characters (0.28266ms)
+✔ estimate extends target and exact wait (0.376821ms)
+✔ correct SRT, inclusive start/exclusive end & time rollover (0.516793ms)
+✔ timeline corruption fails closed (0.279733ms)
+✔ invalid wave rejected (0.362722ms)
+✔ generated audio actually routed into recorder and no-file manual fails closed (mock) (231.433618ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 413.077782
+test_malformed_request (test_server.API.test_malformed_request) ... "POST /api/synthesize HTTP/1.1" 422 -
+ok
+test_origin_and_token (test_server.API.test_origin_and_token) ... "GET /api/status HTTP/1.1" 403 -
+"POST /api/synthesize HTTP/1.1" 403 -
+"POST /api/synthesize HTTP/1.1" 403 -
+ok
+test_static (test_server.API.test_static) ... "GET / HTTP/1.1" 200 -
+"GET /studio-core.js HTTP/1.1" 200 -
+"GET /server.py HTTP/1.1" 404 -
+ok
+test_status_and_synthesis (test_server.API.test_status_and_synthesis) ... "GET /api/status HTTP/1.1" 200 -
+"POST /api/synthesize HTTP/1.1" 200 -
+ok
+test_all_quiz_pad (test_server.Timeline.test_all_quiz_pad) ... ok
+test_azure_escaped_and_key_not_in_body (test_server.Timeline.test_azure_escaped_and_key_not_in_body) ... ok
+test_duplicate_speech_cached (test_server.Timeline.test_duplicate_speech_cached) ... ok
+test_duration_limit (test_server.Timeline.test_duration_limit) ... ok
+test_exact_audio_and_quiz_gap (test_server.Timeline.test_exact_audio_and_quiz_gap) ... ok
+test_extension (test_server.Timeline.test_extension) ... ok
+test_no_audio_no_success (test_server.Timeline.test_no_audio_no_success) ... ok
+test_target_padding (test_server.Timeline.test_target_padding) ... ok
+test_validation (test_server.Timeline.test_validation) ... ok
+test_zero_wait (test_server.Timeline.test_zero_wait) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.710s
+
+OK
+"POST /api/synthesize HTTP/1.1" 200 -
+"POST /api/render-mp4 HTTP/1.1" 200 -
+{
+  "video": "h264",
+  "audio": "aac",
+  "duration": 5.0,
+  "expected": 5.0,
+  "question_signal_peak_pcm16": 1810,
+  "quiz_pause_middle_peak_pcm16": 0,
+  "quiz_wait_seconds": 3.0
+}
+PASS: actual MP4 API / H.264+AAC / non-silent signal and 3-second quiz wait
+Real browser: unavailable in local environment; CI workflow supplied, not measured here.

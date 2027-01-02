@@ -1,60 +1,91 @@
-# IssueKing Studio | 이슈킹 스튜디오
+# IssueKing Studio | 이슈킹 스튜디오 v2.0
 
-**쇼츠 기획에서 장면 구성, 브라우저 렌더링, 콘텐츠 성과 분석까지 이어지는 AI 활용 영상 제작 워크플로 프로토타입.**
+**쇼츠 기획 · 내레이션 · 자막 · 퀴즈 · 영상 렌더링을 하나의 흐름으로 연결하는 AI 활용 영상 제작 프로토타입.**
 
-[실행용 HTML](IssueKing_Studio.html) · [자동 테스트](tests/smoke.test.mjs)
+[실행 안내](docs/LOCAL_SETUP.md) · [검증 기록](docs/V2_TEST_RESULTS.txt) · [모바일 배포 계획](docs/MOBILE_DEPLOYMENT.md) · [v1 기록](docs/V1_README.md)
 
-![JavaScript](https://img.shields.io/badge/JavaScript-ES2020+-F7DF1E?logo=javascript&logoColor=black) ![Canvas](https://img.shields.io/badge/Web_API-Canvas%20%2F%20MediaRecorder-0069B4) ![Node test](https://img.shields.io/badge/Local_tests-3%2F3_passed-238636)
+> 상태: 개발 브랜치 / 로컬 실행용. GitHub Pages만으로 자동 음성 서버를 동작시킬 수 없으며 외부 TTS 및 유료 서비스는 기본 비활성화되어 있습니다.
 
-## 1. 문제와 해결 방향
+## 1. 문제와 개선 방향
 
-짧은 영상을 제작할 때 주제 선정·대본 분리·미리보기·내보내기·실적 정리가 여러 도구에 흩어져 있다. 이 프로젝트는 반복 제작 작업을 하나의 브라우저 워크플로로 모으는 것을 목표로 한다.
+기존 v1은 사용자 제공 음성 파일만 녹화에 연결했고 장면을 균등하게 나누었습니다. v2는 음성 생성 후 실제 샘플 길이로 장면 시간을 계산해 자막과 퀴즈 대기 구간을 맞춥니다.
 
-## 2. 구현 범위
+| 기능 | v1 | v2 |
+|---|---|---|
+| 내레이션 | 파일 직접 첨부 | 로컬 한국어 여성 TTS / 직접 첨부 / 명시적 무음 |
+| 장면 시간 | 균등 분할 | 자동 음성 모드에서 실제 PCM 샘플 기준 |
+| 퀴즈 | 별도 대기 없음 | 명시적 [퀴즈] 표시, 0~15초 카운트다운 |
+| 내보내기 | MediaRecorder | 오디오 포함 애니메이션 녹화 + FFmpeg 정지 장면 MP4 |
+| 별도 파일 | 영상 | 영상, SRT, 내레이션 WAV |
+| 실패 처리 | 음성 미첨부 시 무음 | 자동 음성 실패 시 영상 내보내기 차단 |
+| 프로젝트 및 성과 | localStorage / CSV | 유지 |
 
-| 제작 단계 | 확인된 구현 |
-|---|---|
-| 기획 | 주제와 대본 입력, 규칙 기반 장면 생성 |
-| 구성 | 길이·화면비·스타일 설정, 길이 초과 입력 제한 |
-| 미리보기 | Canvas 프레임 렌더링 및 장면 탐색 |
-| 내보내기 | Canvas 스트림과 MediaRecorder, 사용자 제공 오디오 결합 |
-| 프로젝트 보관 | localStorage 기반 프로젝트 저장 |
-| 성과 분석 | YouTube Studio CSV 조회수·구독자수 집계 및 순위 화면 |
+## 2. 구성
 
 ```mermaid
 flowchart LR
-  A[주제 / 대본] --> B[장면 분리]
-  B --> C[Canvas 미리보기]
-  C --> D[MediaRecorder]
-  E[선택: 사용자 오디오] --> D
-  D --> F[영상 파일]
-  G[실적 CSV] --> H[집계 / 순위]
+    A[주제·대본] --> B[장면 분리]
+    B --> C[로컬 음성 엔진]
+    C --> D[PCM WAV]
+    B --> E[장면별 시간표]
+    D --> E
+    E --> F[Canvas 자막·퀴즈]
+    D --> G[Web Audio 또는 FFmpeg]
+    F --> G
+    G --> H[영상 저장]
+    E --> I[SRT]
 ```
 
-**기술:** HTML/CSS, JavaScript, Canvas API, MediaRecorder, Web Audio API, localStorage, CSV 파싱.
+- **Frontend**: HTML, JavaScript, Canvas, Web Audio, MediaRecorder, localStorage
+- **Backend**: Python 표준 라이브러리 기반 로컬 전용 HTTP 서버, WAV, 선택 FFmpeg
+- **TTS**: Windows SAPI / macOS Yuna(설치 필요), 사용자 지정 로컬 엔진, 승인 시에만 Azure 옵션
+- **검증**: Node 테스트, Python 단위·HTTP API, FFmpeg 실제 H.264/AAC 인코딩, 브라우저 통합 테스트 코드
 
-이 저장소는 독립 HTML 프로토타입이다. 장면 생성은 규칙 기반이며 외부 LLM 호출이나 실제 YouTube 자동 업로드를 내장한 완성형 서비스가 아니다. 브라우저가 제공하는 코덱에 따라 영상 형식이 달라질 수 있다. 접근 제한된 운영 스튜디오 및 개인 채널 인증 정보는 포함하지 않는다.
+## 3. 실행
 
-## 3. 실행 방법
+Python 3.10+ 설치 후 프로젝트 폴더에서:
 
 ```bash
-python -m http.server 8000
+python server.py
 ```
-브라우저에서 `http://localhost:8000/IssueKing_Studio.html`을 열고 주제와 대본을 입력한다. 장면 구성 후 미리보기와 내보내기를 실행한다. 최신 Chrome 계열 브라우저를 권장한다.
+
+Windows는 `start_windows.bat`, macOS는 `start_macos.command`도 제공합니다. 브라우저에서 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)를 엽니다.
+
+한국어 여성 음성 설치가 필요합니다. Linux에서는 별도의 로컬 엔진을 구성해야 합니다. FFmpeg/ffprobe를 설치하면 빠른 MP4 저장을 사용할 수 있습니다.
+
+대본 입력 예:
+
+```text
+[퀴즈] 공정능력을 나타내는 지표는 무엇일까요?
+[정답] 대표적으로 Cp와 Cpk가 있습니다.
+```
+
+기본 대기 3초, 말하기 속도 0.90배. 명시적으로 `[퀴즈]`를 붙인 장면에만 대기 시간을 삽입합니다. 음성 합성 실패는 에러로 표시합니다.
 
 ## 4. 검증
 
 ```bash
-node --test tests/*.mjs
+node --test tests/*.mjs tests/*.cjs
+python -m unittest discover -s tests -p 'test_server.py' -v
+python tests/test_mp4.py  # FFmpeg, ffprobe 필요
 ```
 
-**2026-12-31, Node.js 24.24.0: 3/3 테스트 통과.** HTML 구조, JavaScript 문법, 장면 생성 및 길이 초과 거부 로직을 검증했다. 실제 브라우저별 영상 인코딩·업로드·수익화는 이번 자동 테스트에 포함하지 않았다.
+브라우저 통합 테스트:
 
-## 5. 개선 방향
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tests/test_browser.py
+```
 
-- 영상 내보내기 종단간 테스트 및 코덱 호환성 측정
-- 승인된 AI 모델 API 연동과 대본 품질 평가
-- YouTube OAuth 및 업로드 검증, 저작권·사용 권한 확인 흐름
-- 제작 소요시간, 완주율 등 지표를 수집하여 워크플로 개선
+2027-01-02 기준 검증: Node 12/12(기존 smoke 3개 갱신 포함), Python 14/14, 실제 FFmpeg MP4 인코딩 1건 통과. MP4는 5초 H.264/AAC를 확인하고 3초 대기 중 중앙 구간이 무음인지 측정했습니다.
 
-**프로젝트 역할:** 콘텐츠 제작 요구사항 및 UI 기획, AI 활용 구현·반복 개선, 코드 기반 검증. 영상 수익이나 생산성 향상률을 측정한 실적은 주장하지 않는다.
+**검증 한계:** 테스트 신호를 사용했으며 실제 한국어 여성 음성 발음·자연스러움 및 Azure 서비스 호출은 검증하지 않았습니다. 모의 UI 테스트는 브라우저 실제 녹화가 아닙니다. 현재 실행 환경에서 Chromium 실행이 불가하여 실제 브라우저 통합 테스트는 별도 실행이 필요합니다. 실행 결과 및 로그는 [검증 기록](docs/V2_TEST_RESULTS.txt)을 확인하세요.
+
+## 5. 범위와 안전성
+
+- 기본 서버는 loopback(127.0.0.1)에 바인딩되며 공개 서비스용이 아닙니다.
+- Azure는 명시적 옵션과 별도 계정 설정이 있어야만 사용됩니다. 유료 서비스 사용·키 발급·실제 API 호출을 수행하지 않았습니다.
+- 실제 YouTube 자동 업로드·조회수 성과 또는 수익 실적을 주장하지 않습니다.
+- iPhone 단독 이용은 별도 모바일 백엔드 배포가 필요합니다. [배포 계획](docs/MOBILE_DEPLOYMENT.md)을 참고하세요.
+- 프로젝트 역할: 요구사항·UI 기획, AI 활용 구현, 테스트 중심 검증. 기존 main v1을 보존한 개발 브랜치에서 개선합니다.
